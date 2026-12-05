@@ -19,6 +19,6 @@ jobs:
     # caller grants fails at startup.
     permissions:
       id-token: write
-    uses: devantler-tech/.github/.github/workflows/create-release.yaml@b6b39d14ce467b7a7e058328eaa4ad1727df49a6 # v24.0.0
+    uses: devantler-tech/.github/.github/workflows/create-release.yaml@5be4605057ef23abf1fb3dd13cfbec911e32871d # v24.0.4
     with:
       disable-issue-side-effects: true
