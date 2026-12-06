@@ -1,13 +1,14 @@
 # Tenant-owned external-dns: keeps the DNS records for ascoachingogvaner.dk
 # (DNS-hosted at simply.com) in sync with this tenant's own HTTPRoute
-# hostnames and the shared platform Gateway's load-balancer address. Two
+# hostnames and the shared platform Gateway's load-balancer address, and with
+# the mail records declared in dns-endpoint-mail.yaml. Two
 # containers: stock external-dns, plus the simply.com webhook provider
 # (https://github.com/uozalp/external-dns-simply-webhook — the only simply.com
 # provider in the official external-dns webhook registry; young project, so
 # pinned by digest) speaking to api.simply.com over localhost.
 #
-# Records it does NOT own (MX/mail, anything without its _externaldns. TXT
-# ownership marker) are never touched; scope is double-bounded by
+# Records it does NOT own (anything without its _externaldns- TXT ownership
+# marker) are never touched; scope is double-bounded by
 # --domain-filter and the sidecar's DOMAIN_FILTER.
 apiVersion: apps/v1
 kind: Deployment
@@ -41,14 +42,28 @@ spec:
           type: RuntimeDefault
       containers:
         - name: external-dns
-          image: registry.k8s.io/external-dns/external-dns:v0.21.0
+          # v0.24.0 or later: earlier releases drop an SRV record from a
+          # DNSEndpoint whatever its target looks like (kubernetes-sigs/external-dns#6383)
+          # and cannot match the ownership record of a TXT record (#6293).
+          image: registry.k8s.io/external-dns/external-dns:v0.24.0@sha256:a80a146d2540fa138565e404f0625157271071a06093021f27ae19d8316d10f9
           args:
             - --source=gateway-httproute
+            # The mail records in dns-endpoint-mail.yaml. The platform allows only
+            # those exact records, in this namespace (restrict-explicit-dns-records).
+            - --source=crd
             # Only this tenant's routes and the shared Gateway's namespace —
             # matches the narrow RBAC the platform grants the SA above.
             - --namespace=ascoachingogvaner
             - --gateway-namespace=kube-system
             - --domain-filter=ascoachingogvaner.dk
+            # external-dns manages only A, AAAA and CNAME by default; the mail
+            # records add TXT (SPF), MX and SRV.
+            - --managed-record-types=A
+            - --managed-record-types=AAAA
+            - --managed-record-types=CNAME
+            - --managed-record-types=TXT
+            - --managed-record-types=MX
+            - --managed-record-types=SRV
             - --provider=webhook
             - --webhook-provider-url=http://localhost:8080
             - --policy=sync
@@ -97,7 +112,7 @@ spec:
             capabilities:
               drop: ["ALL"]
         - name: simply-webhook
-          image: ghcr.io/uozalp/external-dns-simply-webhook:0.1.0@sha256:8a564b62c2dfb0089b6d51cff3198722ea72b8c7e1f4d8d057a2d1f3feb2cab4
+          image: ghcr.io/uozalp/external-dns-simply-webhook:0.3.0@sha256:e3f14d200fc5576ce2f74ed407fd8968869c3d3321e13e1be3d7f8f63856b60b
           env:
             # Serves the webhook API and /healthz on one port; 8080 matches
             # --webhook-provider-url above.
@@ -106,11 +121,6 @@ spec:
             # Belt-and-braces with --domain-filter on the controller.
             - name: DOMAIN_FILTER
               value: ascoachingogvaner.dk
-            - name: SIMPLY_ACCOUNT_NAME
-              valueFrom:
-                secretKeyRef:
-                  name: simply-credentials
-                  key: account-name
             - name: SIMPLY_API_KEY
               valueFrom:
                 secretKeyRef:

@@ -8,6 +8,8 @@ resources:
   - ../base
   - external-dns-deployment.yaml
   - external-dns-serviceaccount.yaml
+  # Mail records at simply.com, published by the external-dns above.
+  - dns-endpoint-mail.yaml
   - httproute.yaml
   - httproute-www.yaml
   - pod-disruption-budget.yaml
