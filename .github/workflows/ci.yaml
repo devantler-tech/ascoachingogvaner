@@ -141,8 +141,8 @@ jobs:
             exit 1
           fi
           # Pages revalidate on every visit and keep the security headers.
-          if ! printf '%s\n' "$page_headers" | grep -qix 'cache-control: no-cache' ||
-            ! printf '%s\n' "$page_headers" | grep -qix 'x-content-type-options: nosniff'; then
+          if ! grep -qix 'cache-control: no-cache' <<<"$page_headers" ||
+            ! grep -qix 'x-content-type-options: nosniff' <<<"$page_headers"; then
             echo "::error::the homepage must send Cache-Control: no-cache and the security headers"
             exit 1
           fi
@@ -223,7 +223,22 @@ jobs:
   ci-required-checks:
     name: CI - Required Checks
     runs-on: ubuntu-latest
-    needs: [lint, check, test, e2e, build, lighthouse, container-smoke, homepage-group, deploy-overlays, npm-toolchain, release-classification, validate-retired-links, megalinter]
+    needs:
+      [
+        lint,
+        check,
+        test,
+        e2e,
+        build,
+        lighthouse,
+        container-smoke,
+        homepage-group,
+        deploy-overlays,
+        npm-toolchain,
+        release-classification,
+        validate-retired-links,
+        megalinter,
+      ]
     permissions:
       actions: read
     if: ${{ always() }}
@@ -246,3 +261,8 @@ jobs:
             ${{ needs.release-classification.result }}
             ${{ needs.validate-retired-links.result }}
             ${{ needs.megalinter.result }}
+      - name: Require a successful MegaLinter run
+        if: ${{ always() }}
+        env:
+          MEGALINTER_RESULT: ${{ needs.megalinter.result }}
+        run: test "$MEGALINTER_RESULT" = success
