@@ -261,3 +261,8 @@ jobs:
             ${{ needs.release-classification.result }}
             ${{ needs.validate-retired-links.result }}
             ${{ needs.megalinter.result }}
+      - name: Require a successful MegaLinter run
+        if: ${{ always() }}
+        env:
+          MEGALINTER_RESULT: ${{ needs.megalinter.result }}
+        run: test "$MEGALINTER_RESULT" = success
