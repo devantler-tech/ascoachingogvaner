@@ -141,8 +141,8 @@ jobs:
             exit 1
           fi
           # Pages revalidate on every visit and keep the security headers.
-          if ! printf '%s\n' "$page_headers" | grep -qix 'cache-control: no-cache' ||
-            ! printf '%s\n' "$page_headers" | grep -qix 'x-content-type-options: nosniff'; then
+          if ! grep -qix 'cache-control: no-cache' <<<"$page_headers" ||
+            ! grep -qix 'x-content-type-options: nosniff' <<<"$page_headers"; then
             echo "::error::the homepage must send Cache-Control: no-cache and the security headers"
             exit 1
           fi
