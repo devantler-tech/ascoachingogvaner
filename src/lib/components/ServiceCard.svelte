@@ -4,9 +4,8 @@
 
 	interface Props {
 		service: Service;
-		detailed?: boolean;
 	}
-	let { service, detailed = false }: Props = $props();
+	let { service }: Props = $props();
 </script>
 
 <article
@@ -17,16 +16,14 @@
 	<p class="mt-1 text-sm font-medium text-sage-500">{service.tagline}</p>
 	<p class="mt-4 text-muted">{service.summary}</p>
 
-	{#if detailed}
-		<ul class="mt-5 space-y-2.5">
-			{#each service.bullets as bullet (bullet)}
-				<li class="flex items-start gap-2.5 text-sm text-ink">
-					<span class="mt-0.5 text-sage-500"><Icon name="check" size={18} /></span>
-					{bullet}
-				</li>
-			{/each}
-		</ul>
-	{/if}
+	<ul class="mt-5 space-y-2.5">
+		{#each service.bullets as bullet (bullet)}
+			<li class="flex items-start gap-2.5 text-sm text-ink">
+				<span class="mt-0.5 text-sage-500"><Icon name="check" size={18} /></span>
+				{bullet}
+			</li>
+		{/each}
+	</ul>
 
 	<div class="mt-6 space-y-2 border-t border-sage-100 pt-5">
 		{#each service.packages as pkg (pkg.label)}

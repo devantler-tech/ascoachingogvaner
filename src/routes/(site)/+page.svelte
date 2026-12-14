@@ -34,7 +34,7 @@
 	title="Coaching der møder dig, hvor du er"
 	intro="Jeg arbejder med stress, angst, vaner og overspisning, altid med udgangspunkt i dig og din hverdag. Vi tilrettelægger forløbet efter dine behov, og alle forløb kan betales i rater."
 >
-	<Services detailed />
+	<Services />
 	<p class="mt-8 text-sm text-muted">{pricingNote}</p>
 </Section>
 
