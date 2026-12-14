@@ -54,35 +54,6 @@ export const nav: NavLink[] = [
 	{ href: bookingHref, label: 'Book tid', cta: true }
 ];
 
-export interface FocusArea {
-	icon: string;
-	title: string;
-	text: string;
-}
-
-export const focusAreas: FocusArea[] = [
-	{
-		icon: 'leaf',
-		title: 'Stress & balance',
-		text: 'Find ro i krop og sind, og genvind overskuddet i en travl hverdag.'
-	},
-	{
-		icon: 'shield',
-		title: 'Angst & tryghed',
-		text: 'Forstå din angst og opbyg redskaber til mere ro, tryghed og frihed.'
-	},
-	{
-		icon: 'spark',
-		title: 'Vaner & energi',
-		text: 'Bryd uhensigtsmæssige mønstre og skab nye vaner, der holder.'
-	},
-	{
-		icon: 'heart',
-		title: 'Mad & følelser',
-		text: 'Et sundere og mere afslappet forhold til mad og til dig selv.'
-	}
-];
-
 export interface ServicePackage {
 	label: string;
 	price: string;
