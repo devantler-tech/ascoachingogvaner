@@ -2,7 +2,7 @@
 // it everywhere it is rendered. Prices and package details mirror the current
 // ascoachingogvaner.dk offering.
 
-const address = 'Fjordagervej 20U, 1. sal\n6100 Haderslev';
+const address = 'Bogfinkevej 17\n6100 Haderslev';
 
 // The site is fully static, so these public contact details are baked in at
 // build time (no runtime env). Sessions are booked by email or through the
