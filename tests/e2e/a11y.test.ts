@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from '@playwright/test';
+import { submitSampleContactForm } from './contact-form';
 
 // Accessibility is a tested invariant for this public client-facing site (see AGENTS.md).
 // Run axe at WCAG 2.1 A/AA and fail on critical/serious findings only — minor/moderate
@@ -28,13 +29,7 @@ test('home page has no critical/serious WCAG 2.1 AA violations', async ({ page }
 test('contact-form confirmation state has no critical/serious WCAG 2.1 AA violations', async ({
 	page
 }) => {
-	await page.goto('/');
-	const form = page.locator('#kontakt');
-	await form.getByLabel('Navn').fill('Test Person');
-	await form.getByLabel('Telefon').fill('12 34 56 78');
-	await form.getByLabel('Email').fill('test@example.dk');
-	await form.getByLabel('Besked').fill('Jeg vil gerne høre mere om stresscoaching.');
-	await form.getByRole('button', { name: /send besked/i }).click();
+	await submitSampleContactForm(page);
 	await expect(page.getByText(/din mailapp åbner/i)).toBeVisible();
 	await checkA11y(page);
 });
