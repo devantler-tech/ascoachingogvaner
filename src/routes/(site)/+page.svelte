@@ -1,11 +1,11 @@
 <script lang="ts">
 	import Hero from '#lib/components/Hero.svelte';
 	import Section from '#lib/components/Section.svelte';
-	import Services from '#lib/components/Services.svelte';
+	import ServiceCard from '#lib/components/ServiceCard.svelte';
 	import ContactForm from '#lib/components/ContactForm.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { trackEvent } from '#lib/analytics.js';
-	import { about, contact, freeIntro, pricingNote, site } from '#lib/content.js';
+	import { about, contact, freeIntro, pricingNote, services, site } from '#lib/content.js';
 	import { buildBookingMailto } from '#lib/mailto.js';
 	import { structuredDataScript } from '#lib/structured-data.js';
 
@@ -34,7 +34,11 @@
 	title="Coaching der møder dig, hvor du er"
 	intro="Jeg arbejder med stress, angst, vaner og overspisning, altid med udgangspunkt i dig og din hverdag. Vi tilrettelægger forløbet efter dine behov, og alle forløb kan betales i rater."
 >
-	<Services />
+	<div class="grid gap-6 sm:grid-cols-2">
+		{#each services as service (service.slug)}
+			<ServiceCard {service} />
+		{/each}
+	</div>
 	<p class="mt-8 text-sm text-muted">{pricingNote}</p>
 </Section>
 

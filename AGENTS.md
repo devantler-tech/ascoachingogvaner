@@ -22,7 +22,7 @@ Both failures are silent on a modern engine — no build error, no console warni
 ## Structure
 
 - `src/routes/` — `(site)` is a single prerendered public page (hero plus `services`, `om-mig`, and a combined `kontakt` contact/booking section reached via in-page anchor links; every booking button leads to it). `+layout.ts` sets `prerender = true` for the whole site; `+error.svelte` is the fallback page.
-- `src/lib/components/` — Svelte UI components (Hero, Nav, Services, ServiceCard, ContactForm, etc.).
+- `src/lib/components/` — Svelte UI components (Hero, Nav, ServiceCard, ContactForm, etc.).
 - `src/lib/` — shared modules: `content` (copy, public contact details and `bookingHref`, the contact-section anchor every booking button uses) and `mailto` (builds the contact `mailto:` link).
 - `static/` — files served as-is include `favicon.png`, `logo.png`, and `og-image.jpg`. The touch icon and structured data use `/logo.png`. The navigation and footer generate responsive images from that same file with `enhanced:img`. Page photos live in `src/lib/assets/`. When replacing the logo, regenerate the 64 px `favicon.png` from it.
 - `tests/unit/` (Vitest) and `tests/e2e/` (Playwright). **Accessibility is a tested invariant:** `tests/e2e/a11y.test.ts` runs axe-core (WCAG 2.1 A/AA) against the built site and fails the E2E gate on any critical/serious violation, so a future contrast/focus/landmark regression cannot ship silently. Keep it green — fix the markup at the root rather than relaxing the check; only allow-list a finding that is a deliberate, documented design choice.
