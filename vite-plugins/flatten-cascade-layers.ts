@@ -54,15 +54,18 @@ function isUnquotedUrl(css: string, i: number): boolean {
 	return first !== '"' && first !== "'";
 }
 
+function endOfCommentOrString(css: string, i: number): number | undefined {
+	const c = css[i];
+	if (c === '/' && css[i + 1] === '*') return endOfComment(css, i);
+	if (c === '"' || c === "'") return endOfString(css, i);
+}
+
 /** Index of the `{` or `;` that terminates an at-rule prelude starting at `i`. */
 function endOfPrelude(css: string, i: number): number {
-	let j = i;
-	while (j < css.length) {
-		const c = css[j];
-		if (c === '/' && css[j + 1] === '*') j = endOfComment(css, j);
-		else if (c === '"' || c === "'") j = endOfString(css, j);
-		else if (c === '{' || c === ';') return j;
-		else j++;
+	for (let j = i; j < css.length; ) {
+		const end = endOfCommentOrString(css, j);
+		if (end === undefined && (css[j] === '{' || css[j] === ';')) return j;
+		j = end ?? j + 1;
 	}
 	return css.length;
 }
@@ -73,8 +76,8 @@ function endOfBlock(css: string, open: number): number {
 	let j = open;
 	while (j < css.length) {
 		const c = css[j];
-		if (c === '/' && css[j + 1] === '*') j = endOfComment(css, j);
-		else if (c === '"' || c === "'") j = endOfString(css, j);
+		const end = endOfCommentOrString(css, j);
+		if (end !== undefined) j = end;
 		else if ((c === 'u' || c === 'U') && isUnquotedUrl(css, j)) j = endOfUnquotedUrl(css, j);
 		else if (c === '{') {
 			depth++;
@@ -100,16 +103,8 @@ export function flattenCascadeLayers(css: string): string {
 
 	while (i < css.length) {
 		const c = css[i];
-
-		if (c === '/' && css[i + 1] === '*') {
-			const end = endOfComment(css, i);
-			out += css.slice(i, end);
-			i = end;
-			continue;
-		}
-
-		if (c === '"' || c === "'") {
-			const end = endOfString(css, i);
+		const end = endOfCommentOrString(css, i);
+		if (end !== undefined) {
 			out += css.slice(i, end);
 			i = end;
 			continue;
