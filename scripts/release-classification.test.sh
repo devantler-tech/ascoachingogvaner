@@ -30,15 +30,9 @@ set -eu
 
 script_dir=$(CDPATH='' cd -P -- "$(dirname -- "$0")" && pwd)
 repo_root=$(dirname -- "$script_dir")
-work=$(mktemp -d)
-# An abort must not read as a pass: some shells report exit 0 from an EXIT trap after set -e fires.
-completed=0
-trap 'rm -rf "$work"; [ "$completed" -eq 1 ] || exit 1' EXIT
-
-fail() {
-	printf 'FAIL: %s\n' "$*" >&2
-	exit 1
-}
+# shellcheck source=scripts/workflow-test-helpers.sh
+. "$script_dir/workflow-test-helpers.sh"
+start_workflow_test
 
 command -v yq >/dev/null 2>&1 || fail 'yq is required to read dependabot.yml and the workflows'
 command -v jq >/dev/null 2>&1 || fail 'jq is required to read package.json and .releaserc'
@@ -182,9 +176,7 @@ validate() {
 		fail ".releaserc does not release a patch for build(deps-dev) commits whose subject matches '$subject_glob'"
 
 	# 6. CI runs this test where a failure blocks a merge.
-	gate_job=$(TEST_COMMAND=$test_command yq -r '
-	  [.jobs // {} | to_entries | .[] | select([.value.steps[]? | select(.run == strenv(TEST_COMMAND))] | length > 0) | .key] | .[0] // ""
-	' "$ci") || fail 'cannot parse ci.yaml'
+	gate_job=$(workflow_job_for_command "$ci" "$test_command") || fail 'cannot parse ci.yaml'
 	[ -n "$gate_job" ] || fail "ci.yaml has no job that runs '$test_command'"
 	# shellcheck disable=SC2016 # $j and $s are yq variables, not shell expansions.
 	flags=$(GATE_JOB=$gate_job TEST_COMMAND=$test_command yq -r '
@@ -340,9 +332,7 @@ reset_fixture
 mutate .github/workflows/ci.yaml yq "del(.jobs[].steps[]? | select(.run == \"$test_command\"))"
 expect_rejected 'CI no longer runs this test' "ci.yaml has no job that runs '$test_command'"
 
-GATE_JOB=$(TEST_COMMAND=$test_command yq -r '
-  [.jobs | to_entries | .[] | select([.value.steps[]? | select(.run == strenv(TEST_COMMAND))] | length > 0) | .key] | .[0]
-' "$repo_root/.github/workflows/ci.yaml")
+GATE_JOB=$(workflow_job_for_command "$repo_root/.github/workflows/ci.yaml" "$test_command")
 export GATE_JOB TEST_COMMAND="$test_command"
 
 reset_fixture

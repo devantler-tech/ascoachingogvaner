@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { submitSampleContactForm } from './contact-form';
 
 // Every link must stay on the site, start an email or a call, or open the map.
 // This is an allow-list over every `a[href]`, so a link that leaves the site in
@@ -128,13 +129,7 @@ test('services section lists all four offerings with prices', async ({ page }) =
 });
 
 test('contact form opens a prefilled email', async ({ page }) => {
-	await page.goto('/');
-	const form = page.locator('#kontakt');
-	await form.getByLabel('Navn').fill('Test Person');
-	await form.getByLabel('Telefon').fill('12 34 56 78');
-	await form.getByLabel('Email').fill('test@example.dk');
-	await form.getByLabel('Besked').fill('Jeg vil gerne høre mere om stresscoaching.');
-	await form.getByRole('button', { name: /send besked/i }).click();
+	await submitSampleContactForm(page);
 	await expect(page.getByText(/din mailapp åbner/i)).toBeVisible();
 });
 

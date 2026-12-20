@@ -69,6 +69,15 @@ export interface Service {
 	packages: ServicePackage[];
 }
 
+function coachingPackages(): ServicePackage[] {
+	return [
+		{ label: 'Enkelt session', price: '800 kr.' },
+		{ label: '5 sessioner', price: '3.700 kr.', note: 'spar 300 kr.' },
+		{ label: '7 sessioner', price: '5.200 kr.', note: 'spar 400 kr.' },
+		{ label: '10 sessioner', price: '7.400 kr.', note: 'spar 600 kr.' }
+	];
+}
+
 export const services: Service[] = [
 	{
 		slug: 'stresscoaching',
@@ -116,12 +125,7 @@ export const services: Service[] = [
 			'Vaner der understøtter hvile og energi',
 			'Opfølgning der gør forandringen varig'
 		],
-		packages: [
-			{ label: 'Enkelt session', price: '800 kr.' },
-			{ label: '5 sessioner', price: '3.700 kr.', note: 'spar 300 kr.' },
-			{ label: '7 sessioner', price: '5.200 kr.', note: 'spar 400 kr.' },
-			{ label: '10 sessioner', price: '7.400 kr.', note: 'spar 600 kr.' }
-		]
+		packages: coachingPackages()
 	},
 	{
 		slug: 'overspisningscoaching',
@@ -135,12 +139,7 @@ export const services: Service[] = [
 			'Et roligere og mere afslappet forhold til mad',
 			'Selvomsorg frem for perfektion'
 		],
-		packages: [
-			{ label: 'Enkelt session', price: '800 kr.' },
-			{ label: '5 sessioner', price: '3.700 kr.', note: 'spar 300 kr.' },
-			{ label: '7 sessioner', price: '5.200 kr.', note: 'spar 400 kr.' },
-			{ label: '10 sessioner', price: '7.400 kr.', note: 'spar 600 kr.' }
-		]
+		packages: coachingPackages()
 	}
 ];
 
