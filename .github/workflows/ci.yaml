@@ -4,6 +4,7 @@ on:
     branches: [main]
 
 concurrency:
+  # A pull request keeps its group across head updates. The run ID isolates future triggers without a pull request.
   group: as-coaching-ci-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
