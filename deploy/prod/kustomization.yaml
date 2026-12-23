@@ -12,6 +12,7 @@ resources:
   - dns-endpoint-mail.yaml
   # Calendar and contacts records there, published the same way.
   - dns-endpoint-calendar.yaml
+  - dns-endpoint-ownership.yaml
   - httproute.yaml
   - httproute-www.yaml
   - pod-disruption-budget.yaml
