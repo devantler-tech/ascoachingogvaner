@@ -57,13 +57,15 @@ spec:
             - --gateway-namespace=kube-system
             - --domain-filter=ascoachingogvaner.dk
             # external-dns manages only A, AAAA and CNAME by default; the mail
-            # records add TXT (SPF), MX and SRV.
+            # records add TXT (SPF) and MX. SRV waits for a fix in the simply.com
+            # provider: it reports an SRV target other than declared, probably
+            # without the final dot, so external-dns would write the same value
+            # again on every sync. Until then the live SRV record stays as it is.
             - --managed-record-types=A
             - --managed-record-types=AAAA
             - --managed-record-types=CNAME
             - --managed-record-types=TXT
             - --managed-record-types=MX
-            - --managed-record-types=SRV
             - --provider=webhook
             - --webhook-provider-url=http://localhost:8080
             - --policy=sync
