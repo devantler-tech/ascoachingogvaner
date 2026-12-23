@@ -1,0 +1,25 @@
+# ascoachingogvaner.dk's calendar and contacts records at simply.com: they tell
+# calendar (CalDAV) and contacts (CardDAV) apps which server to use. The
+# tenant's external-dns (external-dns-deployment.yaml) publishes them.
+#
+# The platform's restrict-explicit-dns-records policy admits exactly this list,
+# in this order, under this name and namespace. Changing a record needs a
+# reviewed change there first.
+apiVersion: externaldns.k8s.io/v1alpha1
+kind: DNSEndpoint
+metadata:
+  name: calendar
+  namespace: ascoachingogvaner
+spec:
+  endpoints:
+    # external-dns requires the SRV target host to end with a dot.
+    - dnsName: _caldavs._tcp.ascoachingogvaner.dk
+      recordTTL: 3600
+      recordType: SRV
+      targets:
+        - 10 20 443 dav.simply.com.
+    - dnsName: _carddavs._tcp.ascoachingogvaner.dk
+      recordTTL: 3600
+      recordType: SRV
+      targets:
+        - 10 20 443 dav.simply.com.

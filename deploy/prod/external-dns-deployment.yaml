@@ -1,7 +1,7 @@
 # Tenant-owned external-dns: keeps the DNS records for ascoachingogvaner.dk
 # (DNS-hosted at simply.com) in sync with this tenant's own HTTPRoute
 # hostnames and the shared platform Gateway's load-balancer address, and with
-# the mail records declared in dns-endpoint-mail.yaml. Two
+# the records declared in dns-endpoint-mail.yaml and dns-endpoint-calendar.yaml. Two
 # containers: stock external-dns, plus the simply.com webhook provider
 # (https://github.com/uozalp/external-dns-simply-webhook — the only simply.com
 # provider in the official external-dns webhook registry; young project, so
@@ -48,7 +48,7 @@ spec:
           image: registry.k8s.io/external-dns/external-dns:v0.24.0@sha256:a80a146d2540fa138565e404f0625157271071a06093021f27ae19d8316d10f9
           args:
             - --source=gateway-httproute
-            # The mail records in dns-endpoint-mail.yaml. The platform allows only
+            # The records in the two dns-endpoint files. The platform allows only
             # those exact records, in this namespace (restrict-explicit-dns-records).
             - --source=crd
             # Only this tenant's routes and the shared Gateway's namespace —
