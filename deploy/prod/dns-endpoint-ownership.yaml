@@ -1,0 +1,39 @@
+# Temporary. The ownership records external-dns needs before it takes over the
+# mail records that already exist at simply.com (dns-endpoint-mail.yaml). It
+# creates them once and never deletes them, so remove this file when external-dns
+# owns the records. The service record follows on its own (monorepo#5328).
+#
+# The platform's restrict-explicit-dns-records policy admits only these names
+# and this value. A mark on another record would let external-dns delete it.
+apiVersion: externaldns.k8s.io/v1alpha1
+kind: DNSEndpoint
+metadata:
+  name: ownership
+  namespace: ascoachingogvaner
+spec:
+  endpoints:
+    - dnsName: _externaldns-mx.ascoachingogvaner.dk
+      recordTTL: 3600
+      recordType: TXT
+      targets:
+        - heritage=external-dns,external-dns/owner=ascoachingogvaner,external-dns/resource=crd/ascoachingogvaner/mail
+    - dnsName: _externaldns-txt.ascoachingogvaner.dk
+      recordTTL: 3600
+      recordType: TXT
+      targets:
+        - heritage=external-dns,external-dns/owner=ascoachingogvaner,external-dns/resource=crd/ascoachingogvaner/mail
+    - dnsName: _externaldns-cname._dmarc.ascoachingogvaner.dk
+      recordTTL: 3600
+      recordType: TXT
+      targets:
+        - heritage=external-dns,external-dns/owner=ascoachingogvaner,external-dns/resource=crd/ascoachingogvaner/mail
+    - dnsName: _externaldns-cname.simplycom1._domainkey.ascoachingogvaner.dk
+      recordTTL: 3600
+      recordType: TXT
+      targets:
+        - heritage=external-dns,external-dns/owner=ascoachingogvaner,external-dns/resource=crd/ascoachingogvaner/mail
+    - dnsName: _externaldns-cname.simplycom2._domainkey.ascoachingogvaner.dk
+      recordTTL: 3600
+      recordType: TXT
+      targets:
+        - heritage=external-dns,external-dns/owner=ascoachingogvaner,external-dns/resource=crd/ascoachingogvaner/mail
