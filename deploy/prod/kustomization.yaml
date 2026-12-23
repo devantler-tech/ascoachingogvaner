@@ -10,7 +10,6 @@ resources:
   - external-dns-serviceaccount.yaml
   # Mail records at simply.com, published by the external-dns above.
   - dns-endpoint-mail.yaml
-  - dns-endpoint-ownership.yaml
   - httproute.yaml
   - httproute-www.yaml
   - pod-disruption-budget.yaml
