@@ -9,6 +9,6 @@ permissions:
 jobs:
   validate-retired-links:
     name: Validate retired repository links
-    uses: devantler-tech/.github/.github/workflows/validate-retired-repo-links.yaml@89080307ad265dd63f46379d532332efe3549144 # v26.16.6
+    uses: devantler-tech/.github/.github/workflows/validate-retired-repo-links.yaml@979a05c33e64093e9d01c57e0ce47fc40b18052f # v26.21.43
     permissions:
       contents: read
