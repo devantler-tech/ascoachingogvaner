@@ -1,7 +1,7 @@
 # Tenant-owned external-dns: keeps the DNS records for ascoachingogvaner.dk
 # (DNS-hosted at simply.com) in sync with this tenant's own HTTPRoute
 # hostnames and the shared platform Gateway's load-balancer address, and with
-# the mail records declared in dns-endpoint-mail.yaml. Two
+# the records declared in dns-endpoint-mail.yaml and dns-endpoint-calendar.yaml. Two
 # containers: stock external-dns, plus the simply.com webhook provider
 # (https://github.com/uozalp/external-dns-simply-webhook — the only simply.com
 # provider in the official external-dns webhook registry; young project, so
@@ -48,7 +48,7 @@ spec:
           image: registry.k8s.io/external-dns/external-dns:v0.24.0@sha256:a80a146d2540fa138565e404f0625157271071a06093021f27ae19d8316d10f9
           args:
             - --source=gateway-httproute
-            # The mail records in dns-endpoint-mail.yaml. The platform allows only
+            # The records in the two dns-endpoint files. The platform allows only
             # those exact records, in this namespace (restrict-explicit-dns-records).
             - --source=crd
             # Only this tenant's routes and the shared Gateway's namespace —
@@ -57,15 +57,15 @@ spec:
             - --gateway-namespace=kube-system
             - --domain-filter=ascoachingogvaner.dk
             # external-dns manages only A, AAAA and CNAME by default; the mail
-            # records add TXT (SPF) and MX. SRV waits for a fix in the simply.com
-            # provider: it reports an SRV target other than declared, probably
-            # without the final dot, so external-dns would write the same value
-            # again on every sync. Until then the live SRV record stays as it is.
+            # records add TXT (SPF), MX and SRV. SRV needs the simply.com provider
+            # v0.3.1 or later: earlier releases report an SRV target without its
+            # final dot, so external-dns writes the same value again on every sync.
             - --managed-record-types=A
             - --managed-record-types=AAAA
             - --managed-record-types=CNAME
             - --managed-record-types=TXT
             - --managed-record-types=MX
+            - --managed-record-types=SRV
             - --provider=webhook
             - --webhook-provider-url=http://localhost:8080
             - --policy=sync
@@ -114,7 +114,7 @@ spec:
             capabilities:
               drop: ["ALL"]
         - name: simply-webhook
-          image: ghcr.io/uozalp/external-dns-simply-webhook:0.3.0@sha256:e3f14d200fc5576ce2f74ed407fd8968869c3d3321e13e1be3d7f8f63856b60b
+          image: ghcr.io/uozalp/external-dns-simply-webhook:0.3.1@sha256:f5046f6595ebc32f8281a17e320283546f04d20ef6aaa5718174423fe4b0a647
           env:
             # Serves the webhook API and /healthz on one port; 8080 matches
             # --webhook-provider-url above.

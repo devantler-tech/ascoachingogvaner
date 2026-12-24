@@ -1,0 +1,25 @@
+# Temporary. The ownership records external-dns needs before it takes over the
+# calendar and contacts records that already exist at simply.com
+# (dns-endpoint-calendar.yaml). It creates them once and never deletes them, so
+# remove this file when external-dns owns the records (monorepo#5328).
+#
+# The platform's restrict-explicit-dns-records policy admits only these names
+# and this value. A mark on another record would let external-dns delete it.
+# Only the owner in it counts; the resource it names is for information.
+apiVersion: externaldns.k8s.io/v1alpha1
+kind: DNSEndpoint
+metadata:
+  name: ownership
+  namespace: ascoachingogvaner
+spec:
+  endpoints:
+    - dnsName: _externaldns-srv._caldavs._tcp.ascoachingogvaner.dk
+      recordTTL: 3600
+      recordType: TXT
+      targets:
+        - heritage=external-dns,external-dns/owner=ascoachingogvaner,external-dns/resource=crd/ascoachingogvaner/mail
+    - dnsName: _externaldns-srv._carddavs._tcp.ascoachingogvaner.dk
+      recordTTL: 3600
+      recordType: TXT
+      targets:
+        - heritage=external-dns,external-dns/owner=ascoachingogvaner,external-dns/resource=crd/ascoachingogvaner/mail

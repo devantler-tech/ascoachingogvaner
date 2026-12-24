@@ -1,0 +1,34 @@
+# ascoachingogvaner.dk's calendar and contacts records at simply.com: they tell
+# calendar (CalDAV) and contacts (CardDAV) apps which server to use. The
+# tenant's external-dns (external-dns-deployment.yaml) publishes them.
+#
+# The platform's restrict-explicit-dns-records policy admits exactly this list,
+# in this order, under this name and namespace. Changing a record needs a
+# reviewed change there first.
+#
+# Removing a record here, or reverting this file, also deletes it at simply.com
+# once external-dns owns it. To keep the record and manage it by hand again:
+# 1. While dns-endpoint-ownership.yaml exists, take the record's entry out of
+#    it and wait until that is deployed. Otherwise external-dns puts the TXT
+#    record of step 2 back.
+# 2. Delete its _externaldns-<type>.<name> TXT record at simply.com.
+# 3. Wait until external-dns has logged two more syncs (every 5 minutes), and
+#    check that the TXT record is still gone. Then remove the record here.
+apiVersion: externaldns.k8s.io/v1alpha1
+kind: DNSEndpoint
+metadata:
+  name: calendar
+  namespace: ascoachingogvaner
+spec:
+  endpoints:
+    # external-dns requires the SRV target host to end with a dot.
+    - dnsName: _caldavs._tcp.ascoachingogvaner.dk
+      recordTTL: 3600
+      recordType: SRV
+      targets:
+        - 10 20 443 dav.simply.com.
+    - dnsName: _carddavs._tcp.ascoachingogvaner.dk
+      recordTTL: 3600
+      recordType: SRV
+      targets:
+        - 10 20 443 dav.simply.com.
