@@ -31,11 +31,12 @@ Both failures are silent on a modern engine — no build error, no console warni
 
 ## DNS
 
-Every record of `ascoachingogvaner.dk` at simply.com comes from this repository, published by the tenant's own external-dns (`deploy/prod/external-dns-deployment.yaml`). Nothing is edited in simply.com's control panel.
+Every record of `ascoachingogvaner.dk` at simply.com comes from this repository. The tenant's own external-dns (`deploy/prod/external-dns-deployment.yaml`) publishes them, except the certificate records below. Nothing is edited in simply.com's control panel.
 
 - The website's address records follow the hostnames of the production routes.
 - The mail records are in `deploy/prod/dns-endpoint-mail.yaml`, and the calendar and contacts records in `deploy/prod/dns-endpoint-calendar.yaml`.
 - To change one of those, first change the platform's `restrict-explicit-dns-records` policy, which allows exactly that list, and then the file. The comments at the top of the files say what happens when a record is removed.
+- While the website's certificate is issued or renewed, cert-manager adds a temporary `_acme-challenge` TXT record and removes it again (`deploy/prod/issuer.yaml`).
 - The domain's registration and its name servers stay with simply.com, because external-dns cannot manage them.
 
 ## Validation
