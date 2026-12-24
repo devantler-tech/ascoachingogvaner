@@ -7,13 +7,10 @@
 # reviewed change there first.
 #
 # Removing a record here, or reverting this file, also deletes it at simply.com
-# once external-dns owns it. To keep the record and manage it by hand again:
-# 1. While dns-endpoint-ownership.yaml exists, take the record's entry out of
-#    it and wait until that is deployed. Otherwise external-dns puts the TXT
-#    record of step 2 back.
-# 2. Delete its _externaldns-<type>.<name> TXT record at simply.com.
-# 3. Wait until external-dns has logged two more syncs (every 5 minutes), and
-#    check that the TXT record is still gone. Then remove the record here.
+# once external-dns owns it. To keep the record and manage it by hand again,
+# first delete its _externaldns-<type>.<name> TXT record there, then wait until
+# external-dns has logged two more syncs (every 5 minutes). Remove the record
+# here only if that TXT record is still gone.
 apiVersion: externaldns.k8s.io/v1alpha1
 kind: DNSEndpoint
 metadata:
