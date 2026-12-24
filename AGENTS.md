@@ -29,6 +29,15 @@ Both failures are silent on a modern engine — no build error, no console warni
 - `deploy/` contains the production Kustomize manifests published as a signed artifact. Platform reconciles the root, which includes `deploy/prod/`. The base contains the Deployment, Service and network policy. The production overlay adds the public routes, TLS, DNS and its credentials, and the PodDisruptionBudget. `Dockerfile` and `docker/nginx.conf` build and serve the static site.
 - CI/CD: `.github/workflows/` — `ci.yaml` (PR gate), `release.yaml` (semantic-release on `main`), `cd.yaml` (publish OCI artifact on tags). A release, and so a deploy, is cut for `feat`, `fix`, `perf` and breaking commits, for `build(deps)` commits (Dependabot's prefix for the Docker base images), and for `build(deps-dev)` commits whose title names the `site-bundle` group (`.releaserc`). That group in `.github/dependabot.yml` lists the packages whose code ends up in the built site; every other package is tooling, its updates arrive as plain `build(deps-dev)`, and workflow updates as `ci(deps)`, and neither releases on its own. `scripts/release-classification.test.sh` fails until a newly added package is classified as one or the other.
 
+## DNS
+
+Every record of `ascoachingogvaner.dk` at simply.com comes from this repository, published by the tenant's own external-dns (`deploy/prod/external-dns-deployment.yaml`). Nothing is edited in simply.com's control panel.
+
+- The website's address records follow the hostnames of the production routes.
+- The mail records are in `deploy/prod/dns-endpoint-mail.yaml`, and the calendar and contacts records in `deploy/prod/dns-endpoint-calendar.yaml`.
+- To change one of those, first change the platform's `restrict-explicit-dns-records` policy, which allows exactly that list, and then the file. The comments at the top of the files say what happens when a record is removed.
+- The domain's registration and its name servers stay with simply.com, because external-dns cannot manage them.
+
 ## Validation
 
 Mirror CI (`.github/workflows/ci.yaml`), which runs each job after `npm ci`:
