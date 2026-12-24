@@ -131,6 +131,9 @@ til issuet. Beskriv de checks og brugerforløb, der faktisk blev afprøvet, med 
 begrænsninger adskilt fra deployment. Oplys brug af AI; Agentic Engineer-artifacts følger
 repositoryets disclosure-konvention.
 
+En ændring i `deploy/` skal have typen `fix` eller `feat`. En `chore` udgiver ikke noget, så
+ændringen når først produktion med den næste release.
+
 Svar på reviewfeedback med evidens for det aktuelle head. Promotion og squash merge kræver
 repositoryets fulde review-/CI-gates; omgå dem ikke, og bed ikke om Copilot-review.
 Denne guide giver ingen ny licens, platformadgang eller tilladelse til live udgivelse.
