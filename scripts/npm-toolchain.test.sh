@@ -232,12 +232,15 @@ validate "$repo_root/package.json" "$repo_root/.github/workflows" "$repo_root/Do
 mutations_run=0
 
 # reset_fixture: a fresh copy of the real package.json, workflows and Dockerfile.
+# The jobs in ci.yaml share their checkout and Node setup through YAML anchors. GitHub runs each
+# job with its own copy, so the fixture spells them out and a mutation changes only the job it names.
 reset_fixture() {
 	rm -rf "$work/fixture"
 	mkdir -p "$work/fixture/.github"
 	cp "$repo_root/package.json" "$work/fixture/package.json"
 	cp -R "$repo_root/.github/workflows" "$work/fixture/.github/workflows"
 	cp "$repo_root/Dockerfile" "$work/fixture/Dockerfile"
+	mutate_ci 'explode(.)'
 }
 
 # mutate_json <jq filter> / mutate_ci <yq expression> / mutate_dockerfile <sed script>: edit the
