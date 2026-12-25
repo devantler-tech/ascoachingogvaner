@@ -89,12 +89,25 @@ test('form fields have visible borders and readable example text', async ({ page
 });
 
 // 320 px is also a 1280 px screen at 400% zoom.
-test('the page does not scroll sideways at 320 px', async ({ page }) => {
-	await page.setViewportSize({ width: 320, height: 640 });
-	await page.goto('/');
-	await page.evaluate(() => document.fonts.ready);
-	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-});
+for (const width of [320, 359, 360]) {
+	test(`the page does not scroll sideways or split a service title at ${width} px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 640 });
+		await page.goto('/');
+		await page.evaluate(() => document.fonts.ready);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+		const titles = await page.locator('#services article h3').evaluateAll((headings) =>
+			headings.map((heading) => {
+				const text = document.createRange();
+				text.selectNodeContents(heading);
+				return {
+					lines: text.getClientRects().length,
+					overflow: heading.scrollWidth - heading.clientWidth
+				};
+			})
+		);
+		expect(titles).toEqual(Array(4).fill({ lines: 1, overflow: 0 }));
+	});
+}
 
 // Production answers an unknown address with build/404.html (docker/nginx.conf). The preview
 // server renders its own error page instead, so these tests serve the file the way nginx does.
