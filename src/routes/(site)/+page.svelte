@@ -15,6 +15,7 @@
 </script>
 
 <svelte:head>
+	<title>{site.name} — {site.tagline}</title>
 	<!-- schema.org JSON-LD (LocalBusiness/ProfessionalService + Service + Person),
 	     built from content.ts so it stays in sync with the visible copy. {@html} is
 	     the only way to emit a JSON-LD <script> in Svelte (a literal element would

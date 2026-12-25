@@ -39,7 +39,7 @@
 	}
 
 	const field =
-		'w-full rounded-xl border border-sage-300 bg-surface px-4 py-3 text-ink placeholder-muted/60 focus:border-sage-500 focus:ring-2 focus:ring-sage-300 focus:outline-none';
+		'w-full rounded-xl border border-sage-400 bg-surface px-4 py-3 text-ink placeholder-muted focus:border-sage-500 focus:ring-2 focus:ring-sage-300 focus:outline-none';
 	const label = 'mb-1.5 block text-sm font-medium text-forest-900';
 </script>
 
@@ -117,11 +117,14 @@
 			Send besked
 			<Icon name="arrow" size={18} />
 		</button>
-		{#if opened}
-			<p class="flex items-center gap-2 text-sm font-medium text-forest-700">
-				<Icon name="check" size={18} /> Din mailapp åbner med beskeden. Tryk send, så hører du fra mig hurtigst
-				muligt.
-			</p>
-		{/if}
+		<!-- On the page from the start: screen readers announce text added to a status region. -->
+		<div role="status">
+			{#if opened}
+				<p class="flex items-center gap-2 text-sm font-medium text-forest-700">
+					<Icon name="check" size={18} /> Din mailapp åbner med beskeden. Tryk send, så hører du fra mig hurtigst
+					muligt.
+				</p>
+			{/if}
+		</div>
 	</div>
 </form>
