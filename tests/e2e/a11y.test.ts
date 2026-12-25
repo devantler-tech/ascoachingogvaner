@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from '@playwright/test';
-import { submitSampleContactForm } from './contact-form';
+import { sendSampleMessage, submitSampleContactForm } from './contact-form';
 
 // Accessibility is a tested invariant for this public client-facing site (see AGENTS.md).
 // Run axe at WCAG 2.1 A/AA and fail on critical/serious findings only — minor/moderate
@@ -41,8 +41,11 @@ test('the contact form announces what happens after sending', async ({ page }) =
 	const status = page.locator('#kontakt').getByRole('status');
 	await expect(status).toBeAttached();
 	await expect(status).toBeEmpty();
-	await submitSampleContactForm(page);
+	const region = await status.elementHandle();
+	await sendSampleMessage(page);
 	await expect(status).toContainText(/din mailapp åbner/i);
+	// The same region as before, not a new one that arrived with its text.
+	expect(await status.evaluate((now, before) => now === before, region)).toBe(true);
 });
 
 // axe checks neither the borders of form fields nor their example text.
@@ -54,9 +57,10 @@ test('form fields have visible borders and readable example text', async ({ page
 		const canvas = document.createElement('canvas');
 		const context = canvas.getContext('2d', { willReadFrequently: true });
 		if (!context) throw new Error('a 2d canvas is needed to read colours');
-		// Painting the colours resolves any notation and any transparency.
+		// Painting the colours resolves any notation and any transparency. The fields
+		// are on a white card.
 		const luminance = (...layers: string[]) => {
-			for (const layer of layers) {
+			for (const layer of ['#fff', ...layers]) {
 				context.fillStyle = layer;
 				context.fillRect(0, 0, 1, 1);
 			}
@@ -75,14 +79,20 @@ test('form fields have visible borders and readable example text', async ({ page
 		return elements.map((element) => {
 			const field = getComputedStyle(element);
 			const example = getComputedStyle(element, '::placeholder');
+			let opacity = Number(example.opacity);
+			for (let part: Element | null = element; part; part = part.parentElement) {
+				opacity *= Number(getComputedStyle(part).opacity);
+			}
 			return {
 				name: element.getAttribute('name'),
+				opacity,
 				border: contrast(field.borderTopColor, field.backgroundColor),
 				example: contrast(example.color, field.backgroundColor)
 			};
 		});
 	});
-	for (const { name, border, example } of contrasts) {
+	for (const { name, opacity, border, example } of contrasts) {
+		expect.soft(opacity, `opacity of ${name}`).toBe(1);
 		expect.soft(border, `border of ${name}`).toBeGreaterThanOrEqual(3);
 		expect.soft(example, `example text of ${name}`).toBeGreaterThanOrEqual(4.5);
 	}
