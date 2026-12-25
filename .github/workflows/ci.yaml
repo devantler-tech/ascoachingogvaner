@@ -2,9 +2,13 @@ name: ✅ CI
 on:
   pull_request:
     branches: [main]
+  # Each commit on main is checked too, so the default branch shows whether it is healthy.
+  push:
+    branches: [main]
 
 concurrency:
-  # A pull request keeps its group across head updates. The run ID isolates future triggers without a pull request.
+  # A pull request keeps its group across head updates. On main the run ID gives each commit its own
+  # group, so a later push never cancels the checks of an earlier commit.
   group: as-coaching-ci-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 

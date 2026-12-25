@@ -1,15 +1,13 @@
 #!/usr/bin/env bash
-# Keep the documentation scope, both entrypoints and the required CI aggregate wired.
+# Keep the documentation scope, the workflow that runs the check and the required CI aggregate wired.
 set -euo pipefail
 
 root="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 yq -o=json '.' "$root/.github/workflows/ci.yaml" >"$work/ci.json"
-yq -o=json '.' "$root/.github/workflows/retired-links.yaml" >"$work/main.json"
-jq -n --slurpfile ci "$work/ci.json" --slurpfile post "$work/main.json" \
-  --slurpfile config "$root/.github/retired-repo-links.json" \
-  '{ci:$ci[0],post:$post[0],config:$config[0]}' >"$work/bundle.json"
+jq -n --slurpfile ci "$work/ci.json" --slurpfile config "$root/.github/retired-repo-links.json" \
+  '{ci:$ci[0],config:$config[0]}' >"$work/bundle.json"
 
 guard() {
   jq -e '
@@ -18,17 +16,15 @@ guard() {
       .name == "Validate retired repository links" and
       .permissions == {contents:"read"} and
       (.uses | test("^devantler-tech/[.]github/[.]github/workflows/validate-retired-repo-links[.]yaml@[0-9a-f]{40}$"));
-    .ci as $ci | .post as $post |
-    $ci.jobs["validate-retired-links"] as $pr_job |
-    $post.jobs["validate-retired-links"] as $main_job |
+    .ci as $ci |
+    $ci.jobs["validate-retired-links"] as $job |
     $ci.jobs["ci-required-checks"] as $required |
     if .config != {version:1,repositories:["devantler-tech/reusable-workflows"],paths:["README.md","AGENTS.md"],exceptions:[]}
     then error("consumer scope must be explicit and bounded")
-    elif $ci.on != {pull_request:{branches:["main"]}} or $post.on != {push:{branches:["main"]}}
+    elif $ci.on != {pull_request:{branches:["main"]},push:{branches:["main"]}}
     then error("shared validation must run on pull requests and after merges")
-    elif $ci.permissions != {contents:"read"} or $post.permissions != {contents:"read"} or
-      ($pr_job | shared_caller | not) or ($main_job | shared_caller | not) or $pr_job.uses != $main_job.uses
-    then error("both callers must invoke the same pinned read-only workflow")
+    elif $ci.permissions != {contents:"read"} or ($job | shared_caller | not)
+    then error("the caller must invoke the pinned read-only workflow")
     elif $ci.jobs.lint.if != null or ($ci.jobs.lint["continue-on-error"] // false) or
       ([$ci.jobs.lint.steps[] | select(.run == "bash scripts/retired-repo-links.test.sh")] |
         length != 1 or any(.[]; .if != null or (.["continue-on-error"] // false)))
@@ -61,16 +57,14 @@ missing config	.config=null	explicit and bounded
 broadened scope	.config.paths += ["."]	explicit and bounded
 historical bypass	.config.exceptions=[{}]	explicit and bounded
 lost PR observation	del(.ci.on.pull_request)	run on pull requests
-lost main observation	del(.post.on.push)	run on pull requests
-single-consumer export	.post.on.workflow_call=null	run on pull requests
-skipped PR job	.ci.jobs["validate-retired-links"].if="false"	same pinned read-only workflow
-skipped main job	.post.jobs["validate-retired-links"].if="false"	same pinned read-only workflow
-lost main job	del(.post.jobs["validate-retired-links"])	same pinned read-only workflow
-write access	.post.jobs["validate-retired-links"].permissions.contents="write"	same pinned read-only workflow
-moving PR pin	.ci.jobs["validate-retired-links"].uses |= sub("@.*$";"@main")	same pinned read-only workflow
-different main pin	.post.jobs["validate-retired-links"].uses |= sub("@.*$";"@0000000000000000000000000000000000000000")	same pinned read-only workflow
-inherited secrets	.post.jobs["validate-retired-links"].secrets="inherit"	same pinned read-only workflow
-alternate scan root	.ci.jobs["validate-retired-links"].with["catalogue-fixture"]=true	same pinned read-only workflow
+lost main observation	del(.ci.on.push)	run on pull requests
+single-consumer export	.ci.on.workflow_call=null	run on pull requests
+skipped job	.ci.jobs["validate-retired-links"].if="false"	invoke the pinned read-only workflow
+lost job	del(.ci.jobs["validate-retired-links"])	invoke the pinned read-only workflow
+write access	.ci.jobs["validate-retired-links"].permissions.contents="write"	invoke the pinned read-only workflow
+moving pin	.ci.jobs["validate-retired-links"].uses |= sub("@.*$";"@main")	invoke the pinned read-only workflow
+inherited secrets	.ci.jobs["validate-retired-links"].secrets="inherit"	invoke the pinned read-only workflow
+alternate scan root	.ci.jobs["validate-retired-links"].with["catalogue-fixture"]=true	invoke the pinned read-only workflow
 lost local guard	.ci.jobs.lint.steps |= map(select(.run != "bash scripts/retired-repo-links.test.sh"))	run the documentation wiring guard
 skipped local guard	.ci.jobs.lint.steps |= map(if .run == "bash scripts/retired-repo-links.test.sh" then .if="false" else . end)	run the documentation wiring guard
 ignored local failure	.ci.jobs.lint.steps |= map(if .run == "bash scripts/retired-repo-links.test.sh" then .["continue-on-error"]=true else . end)	run the documentation wiring guard
