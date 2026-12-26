@@ -21,7 +21,7 @@ Both failures are silent on a modern engine — no build error, no console warni
 
 ## Structure
 
-- `src/routes/` — `(site)` is a single prerendered public page (hero plus `services`, `om-mig`, and a combined `kontakt` contact/booking section reached via in-page anchor links; every booking button leads to it). `+layout.ts` sets `prerender = true` for the whole site; `+error.svelte` is the fallback page.
+- `src/routes/` — `(site)` is a single prerendered public page (hero plus `services`, `om-mig`, and a combined `kontakt` contact/booking section reached via in-page anchor links; every booking button leads to it). `+layout.ts` sets `prerender = true` for the whole site; `404/` is built as `404.html`, which nginx sends for every unknown address; it works without JavaScript. `+error.svelte` shows the same component for errors in the browser.
 - `src/lib/components/` — Svelte UI components (Hero, Nav, ServiceCard, ContactForm, etc.).
 - `src/lib/` — shared modules: `content` (copy, public contact details and `bookingHref`, the contact-section anchor every booking button uses) and `mailto` (builds the contact `mailto:` link).
 - `static/` — files served as-is include `favicon.png`, `logo.png`, and `og-image.jpg`. The touch icon and structured data use `/logo.png`. The navigation and footer generate responsive images from that same file with `enhanced:img`. Page photos live in `src/lib/assets/`. When replacing the logo, regenerate the 64 px `favicon.png` from it.

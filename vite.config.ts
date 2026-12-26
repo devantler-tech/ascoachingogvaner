@@ -41,10 +41,12 @@ export default defineConfig({
 			adapter: adapter({
 				pages: 'build',
 				assets: 'build',
-				fallback: '404.html',
 				precompress: true,
 				strict: true
 			}),
+			// nginx sends 404.html (src/routes/404) for every unknown address, also
+			// below a folder, so built pages must name their assets from the root.
+			paths: { relative: false },
 			// Content-Security-Policy for the prerendered pages, injected at build
 			// time as a <meta http-equiv> tag with SvelteKit's own inline hydration
 			// script hashed — so script-src needs no 'unsafe-inline'. Only the one

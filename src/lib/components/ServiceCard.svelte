@@ -12,7 +12,8 @@
 	id={service.slug}
 	class="flex h-full flex-col rounded-3xl border border-sage-100 bg-surface p-7 shadow-soft scroll-mt-24"
 >
-	<h3 class="text-2xl">{service.title}</h3>
+	<!-- Smaller on the narrowest screens, so the longest title fits on one line. -->
+	<h3 class="text-xl min-[360px]:text-2xl">{service.title}</h3>
 	<p class="mt-1 text-sm font-medium text-sage-500">{service.tagline}</p>
 	<p class="mt-4 text-muted">{service.summary}</p>
 
