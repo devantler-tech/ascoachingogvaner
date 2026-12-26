@@ -18,7 +18,7 @@ permissions:
 jobs:
   validate-retired-links:
     name: Validate retired repository links
-    uses: devantler-tech/.github/.github/workflows/validate-retired-repo-links.yaml@979a05c33e64093e9d01c57e0ce47fc40b18052f # v26.21.43
+    uses: devantler-tech/.github/.github/workflows/validate-retired-repo-links.yaml@e9f591b3848ba451a1d76012fef45397bd250e91 # v28.1.2
     permissions:
       contents: read
 
@@ -28,7 +28,7 @@ jobs:
     steps:
       - &prepare-workspace
         name: 📥 Prepare read-only workspace
-        uses: devantler-tech/.github/actions/prepare-read-only-workspace@b9e8c0da7fe9b223b07fa1ec1a5d6263f5d9cc9e # v27.2.3
+        uses: devantler-tech/.github/actions/prepare-read-only-workspace@e9f591b3848ba451a1d76012fef45397bd250e91 # v28.1.2
       - &setup-node
         name: 🧰 Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -222,7 +222,7 @@ jobs:
     if: ${{ always() }}
     steps:
       - name: 📊 Require all CI checks to pass
-        uses: devantler-tech/.github/actions/aggregate-job-checks@979a05c33e64093e9d01c57e0ce47fc40b18052f # v26.21.43
+        uses: devantler-tech/.github/actions/aggregate-job-checks@e9f591b3848ba451a1d76012fef45397bd250e91 # v28.1.2
         with:
           check-workflow-startup: "true"
           job-results: >-
