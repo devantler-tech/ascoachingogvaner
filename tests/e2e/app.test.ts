@@ -46,6 +46,49 @@ test('nav links scroll to the matching sections on one page', async ({ page }) =
 	}
 });
 
+test.describe('mobile navigation', () => {
+	test.use({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+
+	test('closes the menu when a section link is opened', async ({ page }) => {
+		await page.goto('/');
+		await expect(page.getByRole('banner')).toHaveCSS('position', 'sticky');
+		const menu = page.getByRole('navigation').locator('details');
+		await menu.locator('summary').click();
+		await menu.getByRole('link', { name: 'Om mig' }).click();
+		await expect(menu).toHaveJSProperty('open', false);
+		await expect(page).toHaveURL(/#om-mig$/);
+	});
+
+	test.describe('without JavaScript', () => {
+		test.use({ javaScriptEnabled: false });
+
+		test('opens the menu and follows a section link by keyboard', async ({ page }) => {
+			await page.goto('/');
+			const menu = page.getByRole('navigation').locator('details');
+			const toggle = menu.locator('summary');
+			const about = menu.getByRole('link', { name: 'Om mig' });
+			await expect(about).toBeHidden();
+
+			await page.keyboard.press('Tab'); // Site logo
+			await page.keyboard.press('Tab');
+			await expect(toggle).toBeFocused();
+			await expect(toggle).toHaveAccessibleName('Menu');
+			await page.keyboard.press('Enter');
+			await expect(about).toBeVisible();
+
+			await page.keyboard.press('Tab'); // Forside
+			await page.keyboard.press('Tab'); // Services
+			await page.keyboard.press('Tab');
+			await expect(about).toBeFocused();
+			await page.keyboard.press('Enter');
+			await expect(page).toHaveURL(/#om-mig$/);
+			await expect(
+				page.locator('#om-mig').getByRole('heading', { name: /indre ro/i })
+			).toBeInViewport();
+		});
+	});
+});
+
 test('booking buttons lead to the contact section (#318)', async ({ page }) => {
 	await page.goto('/');
 
