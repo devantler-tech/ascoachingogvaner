@@ -1,7 +1,8 @@
+import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 import svelte from 'eslint-plugin-svelte';
 
-export default tseslint.config(
+export default defineConfig(
 	...tseslint.configs.strict,
 	...svelte.configs.recommended,
 	{
