@@ -204,13 +204,15 @@ test('typography renders with the self-hosted font families (#98)', async ({ pag
 		.evaluate((el) => getComputedStyle(el).fontFamily);
 	expect(bodyFont).toContain('Inter Variable');
 
-	// Both families report as loaded by the CSS Font Loading API.
+	// Both families report as loaded by the CSS Font Loading API. Ask for the
+	// Danish letters: without a text, check() asks for a space, which every
+	// character subset of these fonts holds, also those the page never loads.
 	const loaded = await page.evaluate(async () => {
 		await document.fonts.ready;
 
 		return {
-			lora: document.fonts.check('16px "Lora Variable"'),
-			inter: document.fonts.check('16px "Inter Variable"')
+			lora: document.fonts.check('16px "Lora Variable"', 'æøå'),
+			inter: document.fonts.check('16px "Inter Variable"', 'æøå')
 		};
 	});
 	expect(loaded).toEqual({ lora: true, inter: true });

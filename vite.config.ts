@@ -84,6 +84,11 @@ export default defineConfig({
 	environments: {
 		client: {
 			build: {
+				// Vite writes an asset below 4 KiB into the CSS or JavaScript as a
+				// data: address. The CSP above allows no data: source, so the browser
+				// would refuse it (a small font subset was, #511). Keep every asset
+				// a file of its own.
+				assetsInlineLimit: 0,
 				// The oldest browsers the site still has to render on are the
 				// terminal releases for macOS 10.13 High Sierra: Safari 13.1.2,
 				// Chrome 116 and Firefox 115 ESR. Safari 13.1 is the binding
